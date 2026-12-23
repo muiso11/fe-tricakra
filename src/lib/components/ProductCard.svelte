@@ -26,6 +26,9 @@
         src={image}
         alt={product.nama}
         class="w-full h-36 object-contain p-2 bg-white"
+        onerror={() => {
+          image = null
+        }}
       />
     {:else if loaded}
       <div class="flex flex-col items-center justify-center gap-1.5">

@@ -4,7 +4,9 @@
  */
 
 const PRODUCTS_BASE = 'https://products.muisox.my.id/api/v1'
-const IMAGES_BASE = 'https://images.muisox.my.id/api/v1'
+const IMAGES_BASE_URL =
+  (import.meta.env.VITE_IMAGES_BASE_URL ||
+    'https://deb.muisox.my.id/dev/images').replace(/\/+$/, '')
 
 /** UI-safe product shape — never expose harga/stock/keterangan/timestamps. */
 export interface PublicProduct {
@@ -70,10 +72,18 @@ export async function fetchProductImage(id: number): Promise<string | null> {
   }
   let result: string | null = null
   try {
-    const data = await fetchJson<{ image_url?: string; image?: string }>(
-      `${IMAGES_BASE}/images/${id}`,
-    )
-    result = data.image_url ?? data.image ?? null
+    const data = await fetchJson<{
+      data?: Array<{ image_url?: string }>
+    }>(`${IMAGES_BASE_URL}/imagesname/produk/${id}`)
+    const rawUrl = data?.data?.[0]?.image_url ?? null
+    if (rawUrl) {
+      if (/^https?:\/\//i.test(rawUrl) || /^data:/i.test(rawUrl)) {
+        result = rawUrl
+      } else {
+        // relative path (e.g. /uploads/produk/...png) -> resolve against base
+        result = `${IMAGES_BASE_URL}/${rawUrl.replace(/^\/+/, '')}`
+      }
+    }
   } catch (err) {
     // 404/500/CORS/missing → treat as no image available, never throw.
     result = null
