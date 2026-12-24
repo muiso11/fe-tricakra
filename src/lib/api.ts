@@ -3,35 +3,50 @@
  * Read-only GET calls to the backend product/image services.
  */
 
-const PRODUCTS_BASE = 'https://products.muisox.my.id/api/v1'
+const PRODUCTS_API_URL =
+  (import.meta.env.VITE_PRODUCTS_API_URL ||
+    'https://deb.muisox.my.id/dev/products/produk/katalog').replace(
+    /\/+$/,
+    '',
+  )
 const IMAGES_BASE_URL =
   (import.meta.env.VITE_IMAGES_BASE_URL ||
     'https://deb.muisox.my.id/dev/images').replace(/\/+$/, '')
 
-/** UI-safe product shape — never expose harga/stock/keterangan/timestamps. */
+/** UI-safe product shape — never expose harga, stock, or keterangan in the UI. */
 export interface PublicProduct {
   id: number
   nama: string
   satuan: string
+  stock_label: string
   kategori_id: number
+  kategori_nama: string
 }
 
-interface RawProduct {
-  id: number
-  nama: string
-  stock: number
-  harga: number
-  satuan: string
-  status: boolean
-  keterangan: string
-  tanggal: string
+/** Backend category grouping from the katalog endpoint. */
+export interface CatalogCategory {
   kategori_id: number
-  created_at: string
-  updated_at: string
+  kategori_nama: string
+  sort_order: number
+  produk: Array<{
+    id: number
+    nama: string
+    harga: number
+    satuan: string
+    stock: number
+    stock_label: string
+    keterangan: string
+  }>
 }
 
-interface ProductsResponse {
-  data: RawProduct[]
+interface KatalogResponse {
+  data: CatalogCategory[]
+}
+
+/** UI-safe flat product list (grouping info preserved per item). */
+export interface PublicCatalog {
+  categories: CatalogCategory[]
+  products: PublicProduct[]
 }
 
 /** In-memory cache so each product image is fetched at most once per session. */
@@ -45,23 +60,33 @@ async function fetchJson<T>(url: string): Promise<T> {
   return (await res.json()) as T
 }
 
-/** Fetch active products (status === true), UI-safe shape only. */
-export async function fetchProducts(): Promise<PublicProduct[]> {
+/** Fetch grouped catalog from the backend. Categories sorted by sort_order asc.
+ *  harga, stock, and keterangan are stripped from the flat product list. */
+export async function fetchCatalog(): Promise<PublicCatalog> {
   try {
-    const { data } = await fetchJson<ProductsResponse>(
-      `${PRODUCTS_BASE}/products`,
-    )
-    return data
-      .filter((p) => p.status === true)
-      .map((p): PublicProduct => ({
-        id: p.id,
-        nama: p.nama,
-        satuan: p.satuan,
-        kategori_id: p.kategori_id,
-      }))
+    const { data } = await fetchJson<KatalogResponse>(PRODUCTS_API_URL)
+    const categories = data
+      .slice()
+      .sort((a, b) => a.sort_order - b.sort_order)
+
+    const products: PublicProduct[] = []
+    for (const cat of categories) {
+      for (const p of cat.produk) {
+        products.push({
+          id: p.id,
+          nama: p.nama,
+          satuan: p.satuan,
+          stock_label: p.stock_label,
+          kategori_id: cat.kategori_id,
+          kategori_nama: cat.kategori_nama,
+        })
+      }
+    }
+
+    return { categories, products }
   } catch (err) {
-    console.error('fetchProducts failed:', err)
-    return []
+    console.error('fetchCatalog failed:', err)
+    return { categories: [], products: [] }
   }
 }
 

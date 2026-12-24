@@ -70,9 +70,20 @@
     <h3 class="font-semibold text-slate-900 text-sm leading-snug mb-1 line-clamp-2 group-hover:text-emerald-600 transition">
       {product.nama}
     </h3>
-    <span class="inline-block mt-2 px-2.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-100">
+    <span class="inline-block mt-2 px-2.5 py-0.5 rounded text-[10px] font-medium border">
       {product.satuan}
     </span>
+    {#if product.stock_label}
+      <span
+        class={`inline-block mt-2 px-2.5 py-0.5 rounded text-[10px] font-medium border ${
+          product.stock_label.toLowerCase() === 'tersedia'
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
+            : 'bg-slate-50 text-slate-700 border-slate-100'
+        }`}
+      >
+        {product.stock_label}
+      </span>
+    {/if}
     <a
       href={waUrl()}
       target="_blank"

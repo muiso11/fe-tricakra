@@ -1,18 +1,22 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { fetchProducts, type PublicProduct } from '../api'
+  import { fetchCatalog, type PublicProduct, type CatalogCategory } from '../api'
   import ProductCard from './ProductCard.svelte'
 
+  let categories = $state<CatalogCategory[]>([])
   let products = $state<PublicProduct[]>([])
   let loading = $state(true)
   let error = $state(false)
   let search = $state('')
   let page = $state(1)
   const PER_PAGE = 12
+  let selectedCategory = $state<string>('')
 
   onMount(async () => {
     try {
-      products = await fetchProducts()
+      const catalog = await fetchCatalog()
+      categories = catalog.categories
+      products = catalog.products
     } catch {
       error = true
     } finally {
@@ -21,17 +25,23 @@
   })
 
   let filtered = $derived(
-    products.filter((p) =>
-      p.nama.toLowerCase().includes(search.toLowerCase()),
-    ),
+    products.filter((p) => {
+      const matchSearch =
+        p.nama.toLowerCase().includes(search.toLowerCase()) ||
+        p.kategori_nama.toLowerCase().includes(search.toLowerCase())
+      const matchCat =
+        selectedCategory === '' ||
+        p.kategori_nama === selectedCategory
+      return matchSearch && matchCat
+    }),
   )
   let totalPages = $derived(Math.max(1, Math.ceil(filtered.length / PER_PAGE)))
   $effect(() => {
     if (page > totalPages) page = totalPages
   })
-  let paginated = $derived(filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE))
-
-  const QUICK_FILTERS = ['HVS', 'Tinta', 'Kalkulator', 'Lem', 'Kertas']
+  let paginated = $derived(
+    filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE),
+  )
 
   function prevPage() {
     if (page > 1) page -= 1
@@ -40,6 +50,11 @@
     if (page < totalPages) page += 1
   }
   function onSearch() {
+    page = 1
+  }
+  function selectCategory(nama: string) {
+    selectedCategory = selectedCategory === nama ? '' : nama
+    search = selectedCategory === nama ? '' : search
     page = 1
   }
 </script>
@@ -64,42 +79,40 @@
         />
         <span class="absolute left-3 top-2.5 text-slate-400 text-sm">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         </span>
       </div>
     </div>
 
-    <!-- Quick-filter keyword chips -->
+    <!-- Category filter pills from backend (sorted by sort_order) -->
     <div class="flex flex-wrap gap-2 mb-8">
-      {#each QUICK_FILTERS as chip}
-        <button
-          onclick={() => {
-            search = chip
-            page = 1
-          }}
-          class={`px-3 py-1.5 rounded-full border text-xs font-medium bg-white transition ${
-            search === chip
-              ? 'border-emerald-500 text-emerald-700 bg-emerald-50'
-              : 'border-slate-300 text-slate-600 hover:bg-slate-50 hover:border-slate-400'
-          }`}
-        >
-          {chip}
-        </button>
-      {/each}
       <button
         onclick={() => {
+          selectedCategory = ''
           search = ''
           page = 1
         }}
         class={`px-3 py-1.5 rounded-full border text-xs font-medium bg-white transition ${
-          search === ''
+          selectedCategory === '' && search === ''
             ? 'border-emerald-500 text-emerald-700 bg-emerald-50'
             : 'border-slate-300 text-slate-600 hover:bg-slate-50 hover:border-slate-400'
         }`}
       >
         Semua
       </button>
+      {#each categories as cat}
+        <button
+          onclick={() => selectCategory(cat.kategori_nama)}
+          class={`px-3 py-1.5 rounded-full border text-xs font-medium bg-white transition ${
+            selectedCategory === cat.kategori_nama
+              ? 'border-emerald-500 text-emerald-700 bg-emerald-50'
+              : 'border-slate-300 text-slate-600 hover:bg-slate-50 hover:border-slate-400'
+          }`}
+        >
+          {cat.kategori_nama}
+        </button>
+      {/each}
     </div>
 
     {#if error}
