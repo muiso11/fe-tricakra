@@ -22,8 +22,8 @@
       {COMPANY.name}
     </h1>
     <p class="text-lg sm:text-xl text-slate-300 mb-8 max-w-2xl mx-auto leading-relaxed">
-      Distributor Kertas HVS &amp; Supplier ATK Kantor terpercaya. Lengkap
-      kebutuhan alat tulis kantor dengan harga grosir dan stok stabil untuk
+      Gudang &amp; Distributor Kertas HVS dan jual kertas Bekasi &amp; Jabodetabek.
+      Lengkap kebutuhan alat tulis kantor dengan harga grosir dan stok stabil untuk
       bisnis Anda.
     </p>
 

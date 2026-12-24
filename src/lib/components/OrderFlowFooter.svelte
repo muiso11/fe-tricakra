@@ -45,7 +45,16 @@
     <div>
       <h3 class="text-white font-semibold text-lg mb-2">{COMPANY.name}</h3>
       <p class="text-slate-400 text-sm leading-relaxed">
-        Distributor Kertas HVS &amp; Supplier ATK Kantor terpercaya.
+        Gudang kertas dan distributor kertas HVS (A4, F4, A3), continuous form,
+        serta supplier ATK kantor grosir yang melayani jual kertas Bekasi,
+        Cikarang, dan Jabodetabek.
+      </p>
+      <p class="text-slate-500 text-xs mt-3 leading-relaxed">
+        CV Tricakra Utama adalah gudang kertas dan distributor kertas HVS
+        terpercaya yang menyediakan kertas HVS A4, F4, dan A3, continuous form,
+        serta berbagai perlengkapan ATK kantor dengan harga grosir. Kami
+        melayani jual kertas Bekasi, Cikarang, dan seluruh Jabodetabek untuk
+        kebutuhan B2B dan grosir.
       </p>
       {#if COMPANY.shopeeUrl}
         <a
