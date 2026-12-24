@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tricakra.my.id/sitemap.xml
