@@ -12,82 +12,84 @@
   ]
 </script>
 
-<div
-  id="cara-pesan"
-  class="border-t border-slate-200 bg-slate-900 text-slate-200"
->
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <!-- 3-step order flow -->
-    <div class="max-w-2xl mx-auto mb-12">
-      <h2 class="text-lg font-bold text-white mb-8 text-center uppercase tracking-wider text-sm">
-        Proses Pemesanan B2B
-      </h2>
-      <div class="flex flex-col sm:flex-row gap-8 items-center justify-center">
-        {#each steps as step, idx}
-          <div class="flex flex-col items-center gap-3 w-full sm:w-auto">
-            <div class="w-10 h-10 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-indigo-500/30">
+<!-- Proses Pemesanan B2B — light section, visually separated from the dark footer -->
+<section id="cara-pesan" class="bg-slate-50 border-t border-slate-200 py-16 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-12">
+      <h6 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Cara Pemesanan</h6>
+      <h2 class="text-2xl font-bold text-slate-900 mb-3">Proses Pemesanan B2B</h2>
+      <p class="text-slate-600">Tiga langkah mudah untuk pengadaan kertas HVS &amp; ATK kantor Anda.</p>
+    </div>
+
+    <div class="relative max-w-5xl mx-auto mt-12">
+      <div class="hidden md:block absolute top-6 left-[16.67%] right-[16.67%] h-0.5 bg-slate-200"></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+        {#each steps as step}
+          <div class="relative flex flex-col items-center text-center">
+            <div class="w-12 h-12 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center ring-4 ring-slate-50 relative z-10">
               {step.no}
             </div>
-            <div class="text-center">
-              <div class="font-semibold text-white text-sm">{step.title}</div>
-              <div class="text-xs text-slate-400 leading-relaxed mt-1">{step.desc}</div>
-            </div>
-            {#if idx < steps.length - 1}
-              <div class="w-full sm:w-16 h-px bg-slate-700 mx-auto sm:mx-0"></div>
-            {/if}
+            <h3 class="mt-4 text-base font-semibold text-slate-900">{step.title}</h3>
+            <p class="mt-2 text-sm text-slate-600 max-w-xs mx-auto">{step.desc}</p>
           </div>
         {/each}
       </div>
     </div>
+  </div>
+</section>
 
-    <!-- Footer info -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-8 text-sm">
-      <div>
-        <h3 class="text-white font-semibold mb-3">{COMPANY.name}</h3>
-        <p class="text-slate-400 leading-relaxed">
-          Distributor Kertas HVS &amp; Supplier ATK Kantor terpercaya.
-        </p>
-      </div>
-      <div>
-        <h3 class="text-white font-semibold mb-3">Alamat</h3>
-        <p class="text-slate-400 leading-relaxed">
-          {COMPANY.address}
-          {#if COMPANY.gmapsUrl}
-            <br />
-            <a
-              href={COMPANY.gmapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-emerald-400 hover:text-emerald-300 hover:underline text-sm mt-1 inline-block"
-              >Lihat di Google Maps &rarr;</a
-            >
-          {/if}
-        </p>
-      </div>
-      <div>
-        <h3 class="text-white font-semibold mb-3">Jam Operasional</h3>
-        <p class="text-slate-400 leading-relaxed">
-          {COMPANY.hours}
-        </p>
-        {#if COMPANY.shopeeUrl}
-          <a
-            href={COMPANY.shopeeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-emerald-400 hover:text-emerald-300 hover:underline text-sm mt-1 inline-block"
-            >Toko Resmi Shopee &rarr;</a
-          >
-        {/if}
-      </div>
+<footer class="bg-slate-900 text-slate-300 border-t border-slate-800 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+    <!-- Column 1: Company -->
+    <div>
+      <h3 class="text-white font-semibold text-lg mb-2">{COMPANY.name}</h3>
+      <p class="text-slate-400 text-sm leading-relaxed">
+        Distributor Kertas HVS &amp; Supplier ATK Kantor terpercaya.
+      </p>
+      {#if COMPANY.shopeeUrl}
+        <a
+          href={COMPANY.shopeeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-emerald-400 hover:text-emerald-300 hover:underline text-sm mt-2 inline-block flex items-center gap-1"
+        >
+          Toko Resmi Shopee &rarr;
+        </a>
+      {/if}
     </div>
 
-    <div class="border-t border-slate-800 pt-6 text-center">
-      <p class="text-xs text-slate-500">
-        &copy; {new Date().getFullYear()} CV Tricakra Utama. Hak cipta dilindungi.
-      </p>
+    <!-- Column 2: Address -->
+    <div>
+      <h3 class="text-white font-semibold mb-2">Alamat</h3>
+      <p class="text-slate-400 text-sm leading-relaxed">{COMPANY.address}</p>
+      {#if COMPANY.gmapsUrl}
+        <a
+          href={COMPANY.gmapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-emerald-400 hover:text-emerald-300 hover:underline text-sm mt-2 inline-block"
+        >
+          Lihat di Google Maps &rarr;
+        </a>
+      {/if}
+    </div>
+
+    <!-- Column 3: Hours -->
+    <div>
+      <h3 class="text-white font-semibold mb-2">Jam Operasional</h3>
+      {#each COMPANY.hours.split(' | ') as hour}
+        <p class="text-slate-400 text-sm leading-relaxed">{hour}</p>
+      {/each}
     </div>
   </div>
-</div>
+
+  <div class="border-t border-slate-800 mt-10 pt-6 text-center">
+    <p class="text-xs text-slate-500">
+      &copy; {new Date().getFullYear()} CV Tricakra Utama. Hak cipta dilindungi.
+    </p>
+  </div>
+</footer>
 
 <!-- Floating WhatsApp button -->
 <a
