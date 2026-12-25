@@ -3,6 +3,7 @@
   import Hero from './lib/components/Hero.svelte'
   import TrustSignals from './lib/components/TrustSignals.svelte'
   import ProductCatalog from './lib/components/ProductCatalog.svelte'
+  import FaqSection from './lib/components/FaqSection.svelte'
   import OrderFlowFooter from './lib/components/OrderFlowFooter.svelte'
 </script>
 
@@ -10,4 +11,5 @@
 <Hero />
 <TrustSignals />
 <ProductCatalog />
+<FaqSection />
 <OrderFlowFooter />
